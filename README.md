@@ -6,4 +6,6 @@ Create one `ActionQueue` per store. Enqueue a `PendingAction` before running it.
 
 The caller decides when a retry is safe. Reuse the action's UUID when the remote service supports idempotency. Cutie persists the action, but cannot prevent duplicate effects on a remote service by itself.
 
+Use `ActionJournal` for caller-managed entries already stored with Boutique. The journal preserves the entry type and storage key; it does not manage attempts or acknowledgments.
+
 Run the package tests with `swift test`.

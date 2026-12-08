@@ -92,6 +92,21 @@ struct ActionQueueTests {
 		#expect(try await queue.pendingActions().isEmpty)
 	}
 
+	@Test
+	func acknowledgingAnOlderOperationKeepsTheNewerOperation() async throws {
+		let database = QueueDatabase()
+		let queue = database.queue()
+		let first = PendingAction(payload: "same entity")
+		let second = PendingAction(payload: "same entity")
+
+		try await queue.enqueue(first)
+		try await queue.perform(first.id) { _ in
+			try await queue.enqueue(second)
+		}
+
+		#expect(try await database.queue().pendingActions().map(\.id) == [second.id])
+	}
+
 	private enum TestFailure: Error {
 		case interrupted
 	}
